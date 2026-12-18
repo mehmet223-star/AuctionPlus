@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "acikartirma",
+  "version": "${version}",
+  "name": "Açık Artırma",
+  "description": "Yayıncılar için açık artırma paneli. Eşya, süre, minimum ve worth seçilir; teklifler sohbetten okunur.",
+  "authors": ["Sen"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.acikartirma.AuctionMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
