@@ -10,13 +10,15 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.regex.Matcher;
@@ -39,15 +41,17 @@ public class AuctionMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        KeyBinding.Category category = KeyBinding.Category.create(Identifier.of("acikartirma", "main"));
         openKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.acikartirma.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.acikartirma"));
+                "key.acikartirma.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             Auction.tick();
             while (openKey.wasPressed()) client.setScreen(new AuctionScreen());
         });
 
-        HudRenderCallback.EVENT.register(AuctionHud::render);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.SUBTITLES,
+                Identifier.of("acikartirma", "panel"), AuctionHud::render);
 
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (!overlay) onChat(message.getString());

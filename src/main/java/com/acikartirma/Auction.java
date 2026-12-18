@@ -39,6 +39,11 @@ public final class Auction {
     public static boolean antiSnipe = true;
     public static Theme theme = Theme.NORMAL;
     public static long endAt = 0;
+    public static long startedAt = 0;
+    public static long endedAt = 0;
+    public static long lastBidAt = 0;
+    /** Süre bitince panel bu kadar ms ekranda kalır, sonra kaybolur. */
+    public static final long HIDE_DELAY_MS = 3000;
     public static final List<Bid> bids = new ArrayList<>();
 
     private Auction() {}
@@ -62,12 +67,20 @@ public final class Auction {
     public static void start() {
         bids.clear();
         status = Status.RUNNING;
-        endAt = System.currentTimeMillis() + durationSec * 1000;
+        startedAt = System.currentTimeMillis();
+        endAt = startedAt + durationSec * 1000;
+    }
+
+    /** Panel ekranda görünmeli mi? Çalışırken evet, bittikten sonra 3 saniye. */
+    public static boolean hudVisible() {
+        if (status == Status.RUNNING) return true;
+        return status == Status.ENDED && System.currentTimeMillis() - endedAt < HIDE_DELAY_MS;
     }
 
     public static void end() {
         if (status == Status.RUNNING) {
             status = Status.ENDED;
+            endedAt = System.currentTimeMillis();
             Bid t = top();
             say(t == null ? "Süre bitti, teklif gelmedi." : "Süre bitti. Kazanan " + t.name() + ", " + Money.format(t.amount()));
         }
@@ -85,6 +98,7 @@ public final class Auction {
         Bid t = top();
         if (t != null && amount <= t.amount()) return "En yüksek teklif " + Money.format(t.amount()) + ", daha yükseğini yaz.";
         bids.add(new Bid(name, amount));
+        lastBidAt = System.currentTimeMillis();
         if (antiSnipe && endAt - System.currentTimeMillis() < 10_000) {
             endAt = System.currentTimeMillis() + 10_000;
         }
